@@ -36,6 +36,14 @@ class NetworkAnalyticsTests(unittest.TestCase):
         self.assertEqual(int(result.iloc[0]["merchant_id"]), 200)
         self.assertEqual(int(result.iloc[0]["shared_customers"]), 2)
 
+    def test_threshold_and_average_score(self):
+        self.assertEqual(len(merchant_connections(self.data, min_transactions=1)), 4)
+        self.assertTrue(merchant_connections(self.data, min_transactions=3).empty)
+        self.assertAlmostEqual(float(merchant_connections(self.data).iloc[0]['avg_model_score']), .15)
+
+    def test_unknown_merchant(self):
+        self.assertTrue(merchant_customer_overlap(self.data, 999).empty)
+
     def test_empty(self):
         empty = self.data.iloc[0:0]
         self.assertEqual(network_summary(empty)["unique_links"], 0)
