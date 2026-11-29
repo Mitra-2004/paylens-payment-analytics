@@ -34,6 +34,19 @@ class DataQualityTests(unittest.TestCase):
         invalid.loc[0, "dataset_version"] = 1
         self.assertTrue(any("version" in msg for msg in validate_transactions(invalid)))
 
+    def test_invalid_values(self):
+        for field, value, expected in [('amount', 0, 'positive'), ('merchant_risk_score', 1.1, 'between'), ('success', 2, 'success'), ('timestamp', 'not-a-date', 'timestamps'), ('is_weekend', 0, 'Weekend')]:
+            with self.subTest(field=field):
+                invalid = self.valid.copy()
+                invalid[field] = value
+                self.assertTrue(any(expected in msg for msg in validate_transactions(invalid)))
+
+    def test_empty_and_nonmutation(self):
+        self.assertTrue(any('empty' in msg for msg in validate_transactions(self.valid.iloc[:0])))
+        original = self.valid.copy(deep=True)
+        validate_transactions(self.valid)
+        pd.testing.assert_frame_equal(self.valid, original)
+
     def test_missing_column(self):
         invalid = self.valid.drop(columns=["is_fraud"])
         self.assertTrue(any("Missing" in msg for msg in validate_transactions(invalid)))
