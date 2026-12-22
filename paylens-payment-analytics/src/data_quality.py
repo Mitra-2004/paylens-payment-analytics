@@ -22,9 +22,11 @@ def validate_transactions(data: pd.DataFrame) -> list[str]:
         issues.append("Required dataset fields contain missing values.")
     if data["transaction_id"].duplicated().any():
         issues.append("Transaction IDs must be unique.")
-    if not data["amount"].gt(0).all():
+    amount = pd.to_numeric(data["amount"], errors="coerce")
+    if not (amount.gt(0) & amount.lt(float("inf"))).all():
         issues.append("Transaction amounts must be positive.")
-    if not data["merchant_risk_score"].between(0, 1).all():
+    risk = pd.to_numeric(data["merchant_risk_score"], errors="coerce")
+    if not risk.between(0, 1).all():
         issues.append("Merchant risk attributes must be between 0 and 1.")
     for field in ("success", "is_fraud", "is_weekend"):
         if not data[field].isin([0, 1]).all():
